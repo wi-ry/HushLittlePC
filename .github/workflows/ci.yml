@@ -76,7 +76,7 @@ jobs:
         run: |
           dotnet publish src/WinUI/HushLittlePC.WinUI.csproj -c Release -r win-x64 --self-contained true `
             -p:WindowsAppSDKSelfContained=true -p:EnableMsixTooling=true `
-            -p:IncludeAllContentForSelfExtract=true -p:PublishSingleFile=true -o artifacts/winui
+            -p:PublishSingleFile=true -o artifacts/winui
           if ($LASTEXITCODE -ne 0) { throw "WinUI publish failed with exit code $LASTEXITCODE" }
 
       - name: Test WinUI startup and single-instance behavior
