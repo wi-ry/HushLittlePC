@@ -59,12 +59,12 @@ In Visual Studio, set **HushLittlePC.WinUI** as the startup project.
 
 ### Publish the standalone executable
 
-Publish the self-contained WinUI standalone executable:
+Publish the self-contained WinUI standalone executable using the default in-memory single-file behavior:
 
 ```powershell
 dotnet publish src/WinUI/HushLittlePC.WinUI.csproj -c Release -r win-x64 --self-contained true `
   -p:WindowsAppSDKSelfContained=true -p:EnableMsixTooling=true `
-  -p:IncludeAllContentForSelfExtract=true -p:PublishSingleFile=true
+  -p:PublishSingleFile=true
 ```
 
 The standalone executable (`HushLittlePC.WinUI.exe`) is created under `src/WinUI/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/`. The release workflow renames it to `HushLittlePC_<version>_x64.exe`.
