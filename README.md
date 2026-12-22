@@ -21,7 +21,7 @@ Step away from your PC and Hush Little PC quietly mutes the sound. It runs in th
 - **One-click toggle:** left-click the tray icon to enable or disable. The icon changes to show the current state.
 - **Native tray menu:** right-click for Enabled, Mute now, Settings, and Exit.
 - **Unmute when I come back (optional):** only unmutes if Hush Little PC muted the device itself.
-- **Stay unmuted while audio is playing (optional):** avoids muting while sound is being output.
+- **Stay unmuted while audio is playing (optional):** avoids muting while sound is being output. **Advanced audio detection** (on by default) waits for five continuous seconds of meter silence before treating playback as stopped, helping tolerate brief audio dropouts. Turn it off to use the immediate meter reading.
 - **Mute on output change (optional):** mutes the new default device when Windows switches playback devices.
 - **Notification with an Unmute button (optional):** a native Windows notification when the app mutes an unmuted device.
 - **Start with Windows (optional):** per-user startup registration; no administrator rights required.
@@ -58,6 +58,7 @@ Closing the settings window keeps Hush Little PC running in the notification are
 | Enable Hush Little PC | On | Turns automatic muting on or off. Same as left-clicking the tray icon. |
 | Unmute when I come back | Off | Unmutes on activity, only if Hush Little PC muted the device. |
 | Stay unmuted while audio is playing | Off | Skips muting while sound is being output. |
+| Advanced audio detection | On | When the audio-playback safeguard is enabled, waits for 5 seconds of continuous meter silence before considering playback stopped. Turn off to use immediate meter readings. |
 | Mute when the output device changes | Off | Mutes the new default playback device when Windows switches outputs. |
 | Show mute notifications | On | Shows a Windows notification with an Unmute action. |
 | Run at startup | Off | Starts Hush Little PC when you sign in. Standalone build: uses the per-user Run key. Store build: uses the package StartupTask (manage it under **Settings > Apps > Startup**). |

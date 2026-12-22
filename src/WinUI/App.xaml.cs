@@ -88,7 +88,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         var settings = SettingsStore.Load();
         AppLog.Info(
             $"Settings loaded: Enabled={settings.Enabled}, IdleMinutes={settings.IdleMinutes}, " +
-            $"SkipWhileAudioPlaying={settings.SkipWhileAudioPlaying}, UnmuteOnActivity={settings.UnmuteOnActivity}, " +
+            $"SkipWhileAudioPlaying={settings.SkipWhileAudioPlaying}, AdvancedAudioDetection={settings.AdvancedAudioDetection}, UnmuteOnActivity={settings.UnmuteOnActivity}, " +
             $"MuteOnDeviceChange={settings.MuteOnDeviceChange}, ShowNotification={settings.ShowNotification}.");
 
         if (isFirstRun)

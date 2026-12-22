@@ -16,6 +16,7 @@ public class SettingsTests
         Assert.AreEqual(10, settings.IdleMinutes);
         Assert.IsFalse(settings.UnmuteOnActivity);
         Assert.IsFalse(settings.SkipWhileAudioPlaying);
+        Assert.IsTrue(settings.AdvancedAudioDetection);
         Assert.IsFalse(settings.MuteOnDeviceChange);
         Assert.IsTrue(settings.ShowNotification);
         Assert.IsFalse(settings.RunOnStartup);
@@ -41,6 +42,7 @@ public class SettingsTests
             IdleMinutes = 1440,
             UnmuteOnActivity = true,
             SkipWhileAudioPlaying = true,
+            AdvancedAudioDetection = false,
             MuteOnDeviceChange = true,
             ShowNotification = false,
             RunOnStartup = true
@@ -53,6 +55,7 @@ public class SettingsTests
         Assert.AreEqual(expected.IdleMinutes, actual.IdleMinutes);
         Assert.AreEqual(expected.UnmuteOnActivity, actual.UnmuteOnActivity);
         Assert.AreEqual(expected.SkipWhileAudioPlaying, actual.SkipWhileAudioPlaying);
+        Assert.AreEqual(expected.AdvancedAudioDetection, actual.AdvancedAudioDetection);
         Assert.AreEqual(expected.MuteOnDeviceChange, actual.MuteOnDeviceChange);
         Assert.AreEqual(expected.ShowNotification, actual.ShowNotification);
         Assert.AreEqual(expected.RunOnStartup, actual.RunOnStartup);
@@ -89,6 +92,7 @@ public class SettingsTests
         Assert.IsFalse(settings.Enabled);
         Assert.AreEqual(10, settings.IdleMinutes);
         Assert.IsTrue(settings.ShowNotification);
+        Assert.IsTrue(settings.AdvancedAudioDetection);
     }
 
     [TestMethod]

@@ -4,7 +4,9 @@ namespace HushLittlePC;
 sealed class IdleMonitor(Settings settings, AudioController audio)
 {
     static readonly TimeSpan DiagnosticInterval = TimeSpan.FromSeconds(30);
+    static readonly TimeSpan PlaybackSilenceGracePeriod = TimeSpan.FromSeconds(5);
 
+    readonly PlaybackSilenceGuard _playbackSilenceGuard = new(PlaybackSilenceGracePeriod);
     bool _mutedByUs;
     DateTimeOffset _lastIdleDiagnosticAt;
     string? _lastIdleDiagnosticSignature;
@@ -21,7 +23,11 @@ sealed class IdleMonitor(Settings settings, AudioController audio)
 
     public void Tick()
     {
-        if (!settings.Enabled) return;
+        if (!settings.Enabled)
+        {
+            _playbackSilenceGuard.Reset();
+            return;
+        }
 
         var idle = IdleTime.Get();
         var idleThreshold = TimeSpan.FromMinutes(settings.IdleMinutes);
@@ -29,10 +35,30 @@ sealed class IdleMonitor(Settings settings, AudioController audio)
         var deviceMuted = (idleReached || (_mutedByUs && settings.UnmuteOnActivity)) && audio.IsMuted;
 
         PlaybackStatus? playbackStatus = null;
+        var audioPlaying = false;
         if (idleReached && settings.SkipWhileAudioPlaying)
+        {
             playbackStatus = audio.GetPlaybackStatus();
+            if (playbackStatus is { Available: true } status)
+            {
+                if (settings.AdvancedAudioDetection)
+                    audioPlaying = _playbackSilenceGuard.IsPlaying(status.IsPlaying, DateTimeOffset.UtcNow);
+                else
+                {
+                    _playbackSilenceGuard.Reset();
+                    audioPlaying = status.IsPlaying;
+                }
+            }
+            else
+            {
+                _playbackSilenceGuard.Reset();
+            }
+        }
+        else
+        {
+            _playbackSilenceGuard.Reset();
+        }
 
-        var audioPlaying = playbackStatus?.IsPlaying == true;
         var decision = IdleMutePolicy.Evaluate(
             settings.Enabled,
             idle,
@@ -44,7 +70,7 @@ sealed class IdleMonitor(Settings settings, AudioController audio)
             settings.UnmuteOnActivity);
 
         if (idleReached)
-            LogIdleDiagnostics(idle, idleThreshold, deviceMuted, playbackStatus, decision);
+            LogIdleDiagnostics(idle, idleThreshold, deviceMuted, playbackStatus, audioPlaying, decision);
 
         if (decision.ClearMuteOwnership)
             _mutedByUs = false;
@@ -75,15 +101,18 @@ sealed class IdleMonitor(Settings settings, AudioController audio)
         TimeSpan idleThreshold,
         bool deviceMuted,
         PlaybackStatus? playbackStatus,
+        bool audioPlaying,
         IdleDecision decision)
     {
         var now = DateTimeOffset.UtcNow;
-        var audioPlaying = playbackStatus?.IsPlaying == true;
+        var meterReportsPlaying = playbackStatus?.IsPlaying == true;
         var signature = string.Join(
             "|",
             settings.SkipWhileAudioPlaying,
+            settings.AdvancedAudioDetection,
             _mutedByUs,
             deviceMuted,
+            meterReportsPlaying,
             audioPlaying,
             playbackStatus?.Available,
             playbackStatus?.DeviceId,
@@ -98,14 +127,14 @@ sealed class IdleMonitor(Settings settings, AudioController audio)
 
         var audioDetails = playbackStatus is { } status
             ? status.Available
-                ? $"available device='{status.DeviceName}' id='{status.DeviceId}' peak={status.PeakLevel:0.000000} playing={status.IsPlaying} threshold=0.001"
+                ? $"available device='{status.DeviceName}' id='{status.DeviceId}' peak={status.PeakLevel:0.000000} meterPlaying={status.IsPlaying} policyPlaying={audioPlaying} threshold=0.001 advancedDetection={settings.AdvancedAudioDetection} silenceGrace={(settings.AdvancedAudioDetection ? PlaybackSilenceGracePeriod.TotalSeconds : 0):0}s"
                 : "unavailable (see preceding audio-device warning for details)"
             : "not checked (Stay unmuted while audio is playing is disabled)";
 
         AppLog.Info(
             $"Idle decision: idle={idle.TotalSeconds:0.0}s threshold={idleThreshold.TotalSeconds:0.0}s " +
             $"settings[Enabled={settings.Enabled}, IdleMinutes={settings.IdleMinutes}, " +
-            $"SkipWhileAudioPlaying={settings.SkipWhileAudioPlaying}, UnmuteOnActivity={settings.UnmuteOnActivity}] " +
+            $"SkipWhileAudioPlaying={settings.SkipWhileAudioPlaying}, AdvancedAudioDetection={settings.AdvancedAudioDetection}, UnmuteOnActivity={settings.UnmuteOnActivity}] " +
             $"mutedByApp={_mutedByUs} deviceMuted={deviceMuted} audioMeter=[{audioDetails}] action={decision.Action}.");
 
         _lastIdleDiagnosticAt = now;
