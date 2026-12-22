@@ -72,6 +72,16 @@
                     Tag="SkipWhileAudioPlaying"
                     Toggled="Setting_Toggled" />
             </toolkit:SettingsCard>
+            <toolkit:SettingsCard Description="Wait for 5 seconds of continuous silence before deciding playback has stopped. Helps tolerate brief audio dropouts." Header="Advanced audio detection">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE9D9;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch
+                    x:Name="AdvancedAudioDetectionToggle"
+                    AutomationProperties.Name="Advanced audio detection"
+                    Tag="AdvancedAudioDetection"
+                    Toggled="Setting_Toggled" />
+            </toolkit:SettingsCard>
             <toolkit:SettingsCard Description="Mute a newly selected playback device." Header="Mute when the output device changes">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE895;" />

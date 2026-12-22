@@ -48,6 +48,7 @@ public sealed partial class SettingsPage : Page
             EnabledToggle.IsOn = settings.Enabled;
             UnmuteOnActivityToggle.IsOn = settings.UnmuteOnActivity;
             SkipWhileAudioPlayingToggle.IsOn = settings.SkipWhileAudioPlaying;
+            AdvancedAudioDetectionToggle.IsOn = settings.AdvancedAudioDetection;
             MuteOnDeviceChangeToggle.IsOn = settings.MuteOnDeviceChange;
             ShowNotificationToggle.IsOn = settings.ShowNotification;
             RunOnStartupToggle.IsOn = settings.RunOnStartup;
@@ -103,6 +104,9 @@ public sealed partial class SettingsPage : Page
                 break;
             case "SkipWhileAudioPlaying":
                 settings.SkipWhileAudioPlaying = toggle.IsOn;
+                break;
+            case "AdvancedAudioDetection":
+                settings.AdvancedAudioDetection = toggle.IsOn;
                 break;
             case "MuteOnDeviceChange":
                 settings.MuteOnDeviceChange = toggle.IsOn;
