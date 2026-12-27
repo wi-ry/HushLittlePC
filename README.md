@@ -75,6 +75,7 @@ When upgrading from an older standalone release, files in the previous `Data` fo
 - "Mute when the output device changes" reacts to Windows changing the *default device*. Plugging headphones into a wired 3.5 mm jack usually does not change the default device, so it will not trigger.
 - Only the default playback device is muted, not every audio device.
 - Idle detection is system-wide input only. Playing media without touching the keyboard or mouse counts as idle unless "Stay unmuted while audio is playing" is enabled.
+- If a device that Hush Little PC muted is disconnected when you return, it may still be muted when it reconnects. Unmute it manually.
 
 ## Troubleshooting
 
