@@ -167,4 +167,49 @@ sealed class IdleMonitor(Settings settings, IPlaybackDevices audio, Func<TimeSpa
         _lastIdleDiagnosticAt = now;
         _lastIdleDiagnosticSignature = signature;
     }
+
+    private void LogIdleDiagnostics(
+        TimeSpan idle,
+        TimeSpan idleThreshold,
+        bool deviceMuted,
+        PlaybackStatus? playbackStatus,
+        bool audioPlaying,
+        IdleDecision decision)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var meterReportsPlaying = playbackStatus?.IsPlaying == true;
+        var signature = string.Join(
+            "|",
+            settings.SkipWhileAudioPlaying,
+            settings.AdvancedAudioDetection,
+            _mutedByUs,
+            deviceMuted,
+            meterReportsPlaying,
+            audioPlaying,
+            playbackStatus?.Available,
+            playbackStatus?.DeviceId,
+            decision.Action);
+
+        if (signature == _lastIdleDiagnosticSignature &&
+            _lastIdleDiagnosticAt != default &&
+            now - _lastIdleDiagnosticAt < DiagnosticInterval)
+        {
+            return;
+        }
+
+        var audioDetails = playbackStatus is { } status
+            ? status.Available
+                ? $"available device='{status.DeviceName}' id='{status.DeviceId}' peak={status.PeakLevel:0.000000} meterPlaying={status.IsPlaying} policyPlaying={audioPlaying} threshold=0.001 advancedDetection={settings.AdvancedAudioDetection} silenceGrace={(settings.AdvancedAudioDetection ? PlaybackSilenceGracePeriod.TotalSeconds : 0):0}s"
+                : "unavailable (see preceding audio-device warning for details)"
+            : "not checked (Stay unmuted while audio is playing is disabled)";
+
+        AppLog.Info(
+            $"Idle decision: idle={idle.TotalSeconds:0.0}s threshold={idleThreshold.TotalSeconds:0.0}s " +
+            $"settings[Enabled={settings.Enabled}, IdleMinutes={settings.IdleMinutes}, " +
+            $"SkipWhileAudioPlaying={settings.SkipWhileAudioPlaying}, AdvancedAudioDetection={settings.AdvancedAudioDetection}, UnmuteOnActivity={settings.UnmuteOnActivity}] " +
+            $"mutedByApp={_mutedByUs} deviceMuted={deviceMuted} audioMeter=[{audioDetails}] action={decision.Action}.");
+
+        _lastIdleDiagnosticAt = now;
+        _lastIdleDiagnosticSignature = signature;
+    }
 }
