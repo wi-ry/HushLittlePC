@@ -1,6 +1,6 @@
 # Windows integration testing
 
-The MSTest suite covers idle/mute policy, mute transitions, the idle-timeout slider scale, the launch-window policy (first run, "Open settings on startup", notification launches), the Unmute notification-action policy, default-output change filtering, settings serialization, settings file persistence, data-directory resolution and migration, capped log rotation, and portable startup registration. Persistence tests use isolated temporary directories and exercise directory creation, saving, overwriting, reloading, missing-file defaults, first-run detection, and malformed-file recovery.
+The MSTest suite covers idle/mute policy, mute transitions, idle monitor mute ownership (including Mute now and output changes), the idle-timeout slider scale, the launch-window policy (first run, "Open settings on startup", notification launches), the Unmute notification-action policy, default-output change filtering, settings serialization, settings file persistence, data-directory resolution and migration, capped log rotation, and portable startup registration. Persistence tests use isolated temporary directories and exercise directory creation, saving, overwriting, reloading, missing-file defaults, first-run detection, and malformed-file recovery.
 
 CI builds the WinUI 3 application. It also publishes and launches the WinUI standalone executable, checks single-instance enforcement and restart, and creates a test MSIX package. These are process and packaging checks; they do not emulate physical Windows audio endpoints or prove that every shell interaction works.
 
@@ -51,13 +51,13 @@ Use a disposable Windows account or VM where practical. Record the Windows versi
 
 | Area | Scenarios | Notes |
 | --- | --- | --- |
-| Audio | Default playback device available/unavailable; manually muted and app-muted states | Confirm the app only unmutes devices it muted itself. |
+| Audio | Default playback device available/unavailable; manually muted and app-muted states | Confirm the app only unmutes devices it muted automatically. With **Unmute when I come back** on, choose **Mute now**, move the mouse, and confirm the device stays muted. |
 | Idle behavior | Threshold reached; activity resumes; audio-playing skip enabled/disabled | Use a short idle threshold in a test profile. |
 | Output changes | Change the default output; disconnect and reconnect a device | Verify the new default device is the one affected. |
 | Notifications | Notifications enabled/disabled; activate the Unmute action | Confirm the action unmutes the intended device. |
 | First run and launch window | With no settings file, launch once (window opens) and again (tray only); turn on **Open settings on startup** and relaunch (window opens) | Back up and restore `settings.json` from the app's data folder (see the next row) around the test. |
 | Data folder | Launch the standalone executable from a writable folder and from a protected folder; upgrade with files in the former adjacent `Data` folder and `%AppData%\HushLittlePC\settings.json` | Confirm settings and logs always use `%LocalAppData%\HushLittlePC`, existing files are copied rather than moved, current settings are not overwritten, and an upgrading user does not get the first-run window. The MSIX package uses the same logical location, redirected to package-private storage. |
-| Startup | Enable and disable startup registration; verify sign-in launch stays in the tray unless **Open settings on startup** is on | Test standalone Run-key and packaged StartupTask paths separately. |
+| Startup | Enable and disable startup registration; verify sign-in launch stays in the tray unless **Open settings on startup** is on | Test standalone Run-key and packaged StartupTask paths separately. For MSIX, disable startup in Windows, relaunch, and confirm the toggle is off and shows the note. |
 | Tray UI | Left-click toggle; right-click menu; close-to-tray; Exit | Check icon state, menu actions, and graceful shutdown. |
 | Window and Fluent UI | Mica, light/dark mode, compact navigation, minimum window size, 100%/150%/200% scaling | Verify the window remains usable and content is not clipped. |
 | Accessibility | Keyboard-only navigation, focus visibility, Narrator names/states, high-contrast mode | Native controls should expose useful labels and values. |

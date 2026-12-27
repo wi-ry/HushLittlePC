@@ -52,7 +52,7 @@
                     Tag="Enabled"
                     Toggled="Setting_Toggled" />
             </toolkit:SettingsCard>
-            <toolkit:SettingsCard Description="Only reverses a mute made by Hush Little PC." Header="Unmute when I come back">
+            <toolkit:SettingsCard Description="Only reverses mutes applied automatically." Header="Unmute when I come back">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE765;" />
                 </toolkit:SettingsCard.HeaderIcon>

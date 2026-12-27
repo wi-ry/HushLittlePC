@@ -22,6 +22,7 @@ Step away from your PC and Hush Little PC quietly mutes the sound. It runs in th
 - **Native tray menu:** right-click for Enabled, Mute now, Settings, and Exit.
 - **Unmute when I come back (optional):** only unmutes devices Hush Little PC muted automatically. A **Mute now** mute stays until you undo it.
 - **Stay unmuted while audio is playing (optional):** avoids muting while sound is being output. **Advanced audio detection** (on by default) waits for five continuous seconds of meter silence before treating playback as stopped, helping tolerate brief audio dropouts. Turn it off to use the immediate meter reading.
+- **Output changes during an idle mute:** the new device is muted too, unless audio playback protection applies.
 - **Mute on output change (optional):** mutes the new default device when Windows switches playback devices.
 - **Notification with an Unmute button (optional):** a native Windows notification when the app mutes an unmuted device.
 - **Start with Windows (optional):** per-user startup registration; no administrator rights required.
@@ -56,7 +57,7 @@ Closing the settings window keeps Hush Little PC running in the notification are
 | --- | --- | --- |
 | Mute after inactivity | 10 minutes | Idle time before muting, from 1 minute to 24 hours. The slider steps are finer at short timeouts. |
 | Enable Hush Little PC | On | Turns automatic muting on or off. Same as left-clicking the tray icon. |
-| Unmute when I come back | Off | Unmutes on activity, only if Hush Little PC muted the device. |
+| Unmute when I come back | Off | Unmutes on activity, only for mutes Hush Little PC applied automatically. |
 | Stay unmuted while audio is playing | Off | Skips muting while sound is being output. |
 | Advanced audio detection | On | When the audio-playback safeguard is enabled, waits for 5 seconds of continuous meter silence before considering playback stopped. Turn off to use immediate meter readings. |
 | Mute when the output device changes | Off | Mutes the new default playback device when Windows switches outputs. |
