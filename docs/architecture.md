@@ -31,7 +31,7 @@ The release workflow publishes the WinUI 3 self-contained standalone executable,
 - Mica is enabled only on Windows 11; Windows 10 uses the default WinUI window background.
 - The app's compiled XAML is in a PRI file named `resources.pri` (`ProjectPriFileName`). Unpackaged apps look for `<exe name>.pri` and fall back to `resources.pri`, and packaged apps require `resources.pri`, so this name works for the renamed standalone exe and for MSIX. The MSIX publish must use `EnableMsixTooling=true`, or the package has no app PRI and the window fails to load.
 - Standalone startup uses the per-user Run key. Its command line includes `--background`, which is accepted but does not change launch behaviour.
-- Packaged startup uses the manifest StartupTask.
+- Packaged startup uses the manifest StartupTask. At launch the app reads its state and updates **Run at startup** to match changes made in Windows.
 - Unpackaged notifications take their group name and icon from the exe's file description (`AssemblyTitle`) and embedded icon (`ApplicationIcon`).
 - Settings and logs always live in `%LocalAppData%\HushLittlePC` for the standalone executable. The MSIX package uses the same logical path, redirected by Windows to package-private storage. On first run after upgrading, files from the former `Data` folder beside the executable and legacy settings from `%AppData%\HushLittlePC` are copied into the new location if missing; originals are preserved.
 - Unpackaged notifications copy the toast icon to `%LocalAppData%\HushLittlePC\toast-icon.png`.
