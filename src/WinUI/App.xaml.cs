@@ -15,6 +15,8 @@ public partial class App : Microsoft.UI.Xaml.Application
     private TrayController? _trayController;
     private MainWindow? _window;
     private bool _isExiting;
+    private IdleMonitor? _idleMonitor;
+    private bool _requestedRunOnStartup;
 
     public App()
     {
@@ -88,7 +90,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         var settings = SettingsStore.Load();
         AppLog.Info(
             $"Settings loaded: Enabled={settings.Enabled}, IdleMinutes={settings.IdleMinutes}, " +
-            $"SkipWhileAudioPlaying={settings.SkipWhileAudioPlaying}, UnmuteOnActivity={settings.UnmuteOnActivity}, " +
+            $"SkipWhileAudioPlaying={settings.SkipWhileAudioPlaying}, AdvancedAudioDetection={settings.AdvancedAudioDetection}, UnmuteOnActivity={settings.UnmuteOnActivity}, " +
             $"MuteOnDeviceChange={settings.MuteOnDeviceChange}, ShowNotification={settings.ShowNotification}.");
 
         if (isFirstRun)
@@ -97,7 +99,8 @@ public partial class App : Microsoft.UI.Xaml.Application
             SettingsStore.Save(settings);
         }
 
-        var idleMonitor = new IdleMonitor(settings, audio);
+        var idleMonitor = new IdleMonitor(settings, audio, IdleTime.Get);
+        _idleMonitor = idleMonitor;
         var deviceWatcher = new DeviceWatcher();
         var timer = dispatcherQueue.CreateTimer();
 
@@ -118,15 +121,20 @@ public partial class App : Microsoft.UI.Xaml.Application
         AppLog.Info("Starting idle monitor and device watcher.");
         idleMonitor.NotificationRequested += Notifier.Muted;
         deviceWatcher.DefaultOutputChanged += deviceId =>
-            dispatcherQueue.TryEnqueue(() => OnOutputChanged(deviceId));
+            dispatcherQueue.TryEnqueue(() =>
+            {
+                if (!_isExiting)
+                {
+                    _idleMonitor?.OnOutputChanged(deviceId);
+                }
+            });
         timer.Interval = TimeSpan.FromSeconds(1);
         timer.Tick += (_, _) => idleMonitor.Tick();
         timer.Start();
         _timer = timer;
 
         AppLog.Info("Configuring startup registration.");
-        StartupManager.Set(settings.RunOnStartup);
-        AppLog.Info("Startup registration configured.");
+        _ = ApplyStartupAsync(userRequested: false);
 
         // Hush Little PC is a background utility: it starts in the notification area and the
         // settings window opens only on the first run, when the user opts in, or as a fallback
@@ -166,28 +174,42 @@ public partial class App : Microsoft.UI.Xaml.Application
             return;
         }
 
-        StartupManager.Set(_settings.RunOnStartup);
+        if (_settings.RunOnStartup != _requestedRunOnStartup)
+        {
+            _ = ApplyStartupAsync(userRequested: true);
+        }
+
         RefreshTray();
     }
 
-    private void OnOutputChanged(string deviceId)
+    private async Task ApplyStartupAsync(bool userRequested)
     {
-        if (_settings is null || _audio is null)
+        if (_settings is null)
         {
             return;
         }
 
-        if (!IdleMutePolicy.ShouldMuteOnOutputChange(_settings.Enabled, _settings.MuteOnDeviceChange))
+        var requested = _settings.RunOnStartup;
+        _requestedRunOnStartup = requested;
+
+        var effective = userRequested
+            ? await StartupManager.SetAsync(requested)
+            : await StartupManager.SyncAsync(requested);
+
+        // A newer change or shutdown supersedes this result.
+        if (_isExiting || _settings.RunOnStartup != requested)
         {
             return;
         }
 
-        var device = _audio.MuteDeviceById(deviceId);
-        if (device is { } result &&
-            IdleMutePolicy.ShouldNotify(_settings.ShowNotification, result.WasMuted))
+        if (effective != requested)
         {
-            Notifier.Muted($"Muted {result.Name} because the audio output changed.", deviceId);
+            _settings.RunOnStartup = effective;
+            _requestedRunOnStartup = effective;
+            SettingsStore.Save(_settings);
         }
+
+        _window?.RefreshSettings();
     }
 
     private string GetTrayText()

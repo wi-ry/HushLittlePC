@@ -2,43 +2,42 @@ using NAudio.CoreAudioApi;
 
 namespace HushLittlePC;
 
-class AudioController : IDisposable
+class AudioController : IPlaybackDevices, IDisposable
 {
     readonly MMDeviceEnumerator _enumerator = new();
+    bool _deviceUnavailable;
 
     MMDevice? GetDevice()
     {
-        try { return _enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia); }
+        try
+        {
+            var device = _enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            _deviceUnavailable = false;
+            return device;
+        }
         catch (Exception exception)
         {
-            AppLog.Warning("Unable to get the default playback device.", exception);
+            // Callers poll every second, so log only when the device first becomes unavailable.
+            if (!_deviceUnavailable)
+                AppLog.Warning("Unable to get the default playback device.", exception);
+            _deviceUnavailable = true;
             return null;
         }
     }
 
-    public bool IsMuted
+    /// <summary>Returns the id and mute state of the current default playback device (null if unavailable).</summary>
+    public (string Id, bool IsMuted)? GetDefaultMuteState()
     {
-        get
+        try
         {
-            try
-            {
-                using var device = GetDevice();
-                return device?.AudioEndpointVolume.Mute ?? false;
-            }
-            catch (Exception exception)
-            {
-                AppLog.Warning("Unable to read the default playback device mute state.", exception);
-                return false;
-            }
+            using var device = GetDevice();
+            if (device is null) return null;
+            return (device.ID, device.AudioEndpointVolume.Mute);
         }
-    }
-
-    public void SetMute(bool mute)
-    {
-        try { using var d = GetDevice(); if (d != null) d.AudioEndpointVolume.Mute = mute; }
         catch (Exception exception)
         {
-            AppLog.Warning($"Unable to set mute state to {mute}.", exception);
+            AppLog.Warning("Unable to read the default playback device mute state.", exception);
+            return null;
         }
     }
 

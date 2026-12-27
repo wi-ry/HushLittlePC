@@ -21,6 +21,8 @@ public class Settings
     }
     public bool UnmuteOnActivity { get; set; } = false;
     public bool SkipWhileAudioPlaying { get; set; } = false;
+    /// <summary>Wait for five continuous seconds of meter silence before treating playback as stopped.</summary>
+    public bool AdvancedAudioDetection { get; set; } = true;
     public bool MuteOnDeviceChange { get; set; } = false;
     public bool ShowNotification { get; set; } = true;
     public bool RunOnStartup { get; set; } = false;

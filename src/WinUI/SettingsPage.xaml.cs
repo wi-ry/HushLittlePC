@@ -48,9 +48,13 @@ public sealed partial class SettingsPage : Page
             EnabledToggle.IsOn = settings.Enabled;
             UnmuteOnActivityToggle.IsOn = settings.UnmuteOnActivity;
             SkipWhileAudioPlayingToggle.IsOn = settings.SkipWhileAudioPlaying;
+            AdvancedAudioDetectionToggle.IsOn = settings.AdvancedAudioDetection;
             MuteOnDeviceChangeToggle.IsOn = settings.MuteOnDeviceChange;
             ShowNotificationToggle.IsOn = settings.ShowNotification;
             RunOnStartupToggle.IsOn = settings.RunOnStartup;
+            RunOnStartupCard.Description = StartupManager.IsBlocked
+                ? "Windows is controlling this. Check Settings > Apps > Startup, or your organization's policy."
+                : "Start Hush Little PC when you sign in to Windows.";
             ShowSettingsOnStartupToggle.IsOn = settings.ShowSettingsOnStartup;
         }
         finally
@@ -103,6 +107,9 @@ public sealed partial class SettingsPage : Page
                 break;
             case "SkipWhileAudioPlaying":
                 settings.SkipWhileAudioPlaying = toggle.IsOn;
+                break;
+            case "AdvancedAudioDetection":
+                settings.AdvancedAudioDetection = toggle.IsOn;
                 break;
             case "MuteOnDeviceChange":
                 settings.MuteOnDeviceChange = toggle.IsOn;
