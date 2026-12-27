@@ -104,7 +104,10 @@
                     Tag="ShowNotification"
                     Toggled="Setting_Toggled" />
             </toolkit:SettingsCard>
-            <toolkit:SettingsCard Description="Start Hush Little PC when you sign in to Windows." Header="Run at startup">
+            <toolkit:SettingsCard
+                x:Name="RunOnStartupCard"
+                Description="Start Hush Little PC when you sign in to Windows."
+                Header="Run at startup">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE768;" />
                 </toolkit:SettingsCard.HeaderIcon>

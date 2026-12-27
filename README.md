@@ -20,7 +20,7 @@ Step away from your PC and Hush Little PC quietly mutes the sound. It runs in th
 - **Runs in the background:** starts in the notification area. The settings window opens on the first run, and afterwards only when you open it (or turn on **Open settings on startup**).
 - **One-click toggle:** left-click the tray icon to enable or disable. The icon changes to show the current state.
 - **Native tray menu:** right-click for Enabled, Mute now, Settings, and Exit.
-- **Unmute when I come back (optional):** only unmutes if Hush Little PC muted the device itself.
+- **Unmute when I come back (optional):** only unmutes devices Hush Little PC muted automatically. A **Mute now** mute stays until you undo it.
 - **Stay unmuted while audio is playing (optional):** avoids muting while sound is being output. **Advanced audio detection** (on by default) waits for five continuous seconds of meter silence before treating playback as stopped, helping tolerate brief audio dropouts. Turn it off to use the immediate meter reading.
 - **Mute on output change (optional):** mutes the new default device when Windows switches playback devices.
 - **Notification with an Unmute button (optional):** a native Windows notification when the app mutes an unmuted device.

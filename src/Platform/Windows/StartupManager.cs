@@ -20,28 +20,50 @@ static class StartupManager
         get { uint len = 0; return GetCurrentPackageFullName(ref len, null) != APPMODEL_ERROR_NO_PACKAGE; }
     }
 
-    public static void Set(bool enable)
-    {
-        if (IsPackaged) { _ = SetPackagedAsync(enable); return; }
+    /// <summary>True when Windows (the user or a policy) overrides the in-app startup setting.</summary>
+    public static bool IsBlocked { get; private set; }
 
-        using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
-        if (key == null) return;
-        PortableStartupRegistration.Set(key, enable, Environment.ProcessPath);
-    }
+    /// <summary>Reconciles the saved setting with Windows at launch and returns the effective value.
+    /// A startup task enabled or disabled in Windows is respected rather than overwritten.</summary>
+    public static Task<bool> SyncAsync(bool saved) => ApplyAsync(saved, userRequested: false);
 
-    // Packaged apps can't use the HKCU Run key (writes are redirected); they use the manifest's StartupTask.
-    // If the user turned it off in Task Manager > Startup apps, Windows only lets them turn it back on there.
-    static async Task SetPackagedAsync(bool enable)
+    /// <summary>Applies a change made in the app and returns the value actually in effect.</summary>
+    public static Task<bool> SetAsync(bool enable) => ApplyAsync(enable, userRequested: true);
+
+    static async Task<bool> ApplyAsync(bool enable, bool userRequested)
     {
         try
         {
+            if (!IsPackaged)
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+                if (key != null) PortableStartupRegistration.Set(key, enable, Environment.ProcessPath);
+                return enable;
+            }
+
+            // Packaged apps can't use the HKCU Run key (writes are redirected); they use the manifest's StartupTask.
             var task = await StartupTask.GetAsync(StartupTaskId);
-            if (enable) await task.RequestEnableAsync();
-            else task.Disable();
+            var state = task.State;
+
+            if (userRequested && !enable)
+            {
+                task.Disable();
+                state = task.State;
+            }
+            else if (enable && state == StartupTaskState.Disabled)
+            {
+                state = await task.RequestEnableAsync();
+            }
+
+            var enabled = state is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy;
+            IsBlocked = state is StartupTaskState.DisabledByUser or StartupTaskState.DisabledByPolicy
+                || (userRequested && enabled != enable);
+            return enabled;
         }
         catch (Exception exception)
         {
-            AppLog.Warning($"Unable to {(enable ? "enable" : "disable")} the packaged startup task.", exception);
+            AppLog.Warning($"Unable to {(enable ? "enable" : "disable")} startup registration.", exception);
+            return enable;
         }
     }
 }

@@ -52,6 +52,9 @@ public sealed partial class SettingsPage : Page
             MuteOnDeviceChangeToggle.IsOn = settings.MuteOnDeviceChange;
             ShowNotificationToggle.IsOn = settings.ShowNotification;
             RunOnStartupToggle.IsOn = settings.RunOnStartup;
+            RunOnStartupCard.Description = StartupManager.IsBlocked
+                ? "Windows is controlling this. Check Settings > Apps > Startup, or your organization's policy."
+                : "Start Hush Little PC when you sign in to Windows.";
             ShowSettingsOnStartupToggle.IsOn = settings.ShowSettingsOnStartup;
         }
         finally
