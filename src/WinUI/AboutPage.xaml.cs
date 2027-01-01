@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
 using Windows.System;
 
 namespace HushLittlePC.WinUI;
@@ -43,6 +44,13 @@ public sealed partial class AboutPage : Page
 
     private async void SourceCard_Click(object sender, RoutedEventArgs args) =>
         await Launcher.LaunchUriAsync(SourceUri);
+
+    private async void ViewLogsCard_Click(object sender, RoutedEventArgs args)
+    {
+        Directory.CreateDirectory(AppDataPaths.DataDirectory);
+        var logsFolder = await StorageFolder.GetFolderFromPathAsync(AppDataPaths.DataDirectory);
+        await Launcher.LaunchFolderAsync(logsFolder);
+    }
 
     private void CopyDiagnostics_Click(object sender, RoutedEventArgs args)
     {
