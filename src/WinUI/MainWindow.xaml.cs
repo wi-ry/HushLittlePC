@@ -19,15 +19,15 @@ public sealed partial class MainWindow : Window
     private readonly bool _closeToTrayEnabled;
     private readonly SearchableSetting[] _searchableSettings =
     [
-        new("Run at startup", "general", nameof(SettingsPage.RunOnStartupToggle), "startup sign in launch windows"),
-        new("Open settings on startup", "general", nameof(SettingsPage.ShowSettingsOnStartupToggle), "startup open window launch"),
-        new("Show mute notifications", "general", nameof(SettingsPage.ShowNotificationToggle), "notifications alerts toast mute"),
-        new("Enable Hush Little PC", "idle", nameof(IdleBehaviourPage.EnabledToggle), "enable disable pause automatic"),
-        new("Mute after inactivity", "idle", nameof(IdleBehaviourPage.IdleTimeoutSlider), "idle timeout minutes time"),
-        new("Unmute when I come back", "idle", nameof(IdleBehaviourPage.UnmuteOnActivityToggle), "activity return restore audio"),
-        new("Stay unmuted while audio is playing", "advanced", nameof(AdvancedOptionsPage.SkipWhileAudioPlayingToggle), "playback audio sound detection"),
-        new("Advanced audio detection", "advanced", nameof(AdvancedOptionsPage.AdvancedAudioDetectionToggle), "silence playback detection"),
-        new("Mute when the output device changes", "advanced", nameof(AdvancedOptionsPage.MuteOnDeviceChangeToggle), "output device switch change"),
+        new("Run at startup", "general", "RunOnStartupToggle", "startup sign in launch windows"),
+        new("Open settings on startup", "general", "ShowSettingsOnStartupToggle", "startup open window launch"),
+        new("Show mute notifications", "general", "ShowNotificationToggle", "notifications alerts toast mute"),
+        new("Enable Hush Little PC", "idle", "EnabledToggle", "enable disable pause automatic"),
+        new("Mute after inactivity", "idle", "IdleTimeoutSlider", "idle timeout minutes time"),
+        new("Unmute when I come back", "idle", "UnmuteOnActivityToggle", "activity return restore audio"),
+        new("Stay unmuted while audio is playing", "advanced", "SkipWhileAudioPlayingToggle", "playback audio sound detection"),
+        new("Advanced audio detection", "advanced", "AdvancedAudioDetectionToggle", "silence playback detection"),
+        new("Mute when the output device changes", "advanced", "MuteOnDeviceChangeToggle", "output device switch change"),
     ];
     private bool _allowClose;
 
@@ -132,7 +132,7 @@ public sealed partial class MainWindow : Window
         AutoSuggestBoxQuerySubmittedEventArgs args)
     {
         var setting = args.ChosenSuggestion as SearchableSetting
-            ?? sender.ItemsSource?.OfType<SearchableSetting>().FirstOrDefault();
+            ?? (sender.ItemsSource as IEnumerable<SearchableSetting>)?.FirstOrDefault();
         if (setting is not null)
             NavigateToSetting(setting);
     }
