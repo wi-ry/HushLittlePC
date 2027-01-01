@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: windows-latest
+    runs-on: self-hosted
 
     steps:
       - name: Checkout
@@ -56,7 +56,7 @@ jobs:
           retention-days: 14
 
   smoke-test:
-    runs-on: windows-latest
+    runs-on: self-hosted
 
     steps:
       - name: Checkout
