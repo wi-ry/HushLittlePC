@@ -26,10 +26,15 @@
                         AutomationProperties.Name="Search for a setting"
                         PlaceholderText="Search for a setting"
                         QueryIcon="Find"
-                        TextMemberPath="Name"
                         TextChanged="SettingsSearchBox_TextChanged"
                         SuggestionChosen="SettingsSearchBox_SuggestionChosen"
-                        QuerySubmitted="SettingsSearchBox_QuerySubmitted" />
+                        QuerySubmitted="SettingsSearchBox_QuerySubmitted">
+                        <AutoSuggestBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </AutoSuggestBox.ItemTemplate>
+                    </AutoSuggestBox>
                 </Grid>
             </TitleBar.Content>
         </TitleBar>
