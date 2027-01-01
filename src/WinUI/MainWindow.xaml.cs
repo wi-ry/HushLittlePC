@@ -52,10 +52,12 @@ public sealed partial class MainWindow : Window
             ?? throw new InvalidOperationException("The WinUI window could not be resolved to an AppWindow.");
 
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
+        var titleBarIconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.png");
         if (File.Exists(iconPath))
         {
             _appWindow.SetIcon(iconPath);
-            AppTitleBarIcon.ImageSource = new BitmapImage(new Uri(iconPath, UriKind.Absolute));
+            if (File.Exists(titleBarIconPath))
+                AppTitleBarIcon.ImageSource = new BitmapImage(new Uri(titleBarIconPath, UriKind.Absolute));
         }
 
         var dpi = GetDpiForWindow(windowHandle);
