@@ -24,7 +24,8 @@ jobs:
 
   commit-messages:
     name: Commit message lint
-    runs-on: self-hosted
+    # wagoid/commitlint-github-action is a Docker action and must run on Linux.
+    runs-on: [self-hosted, Linux]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
