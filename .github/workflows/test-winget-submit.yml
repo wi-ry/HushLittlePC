@@ -1,0 +1,58 @@
+name: Test WinGet submission (v1.6.7)
+
+on:
+  push:
+    branches:
+      - test/winget-submit-v1.6.7
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winget-submit-v1.6.7
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: windows-latest
+    steps:
+      - name: Verify submission configuration
+        shell: pwsh
+        env:
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_CREATE_GITHUB_TOKEN }}
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/test/winget-submit-v1.6.7') {
+            throw "This test workflow may only run from its dedicated temporary branch."
+          }
+          if ([string]::IsNullOrWhiteSpace($env:WINGET_CREATE_GITHUB_TOKEN)) {
+            throw "WINGET_CREATE_GITHUB_TOKEN is not configured."
+          }
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Download WinGet Create
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $toolPath = Join-Path $env:RUNNER_TEMP 'wingetcreate.exe'
+          Invoke-WebRequest 'https://aka.ms/wingetcreate/latest' -OutFile $toolPath
+          if (-not (Test-Path -LiteralPath $toolPath -PathType Leaf)) {
+            throw 'wingetcreate.exe was not downloaded.'
+          }
+
+      - name: Submit v1.6.7 manifest update
+        shell: pwsh
+        env:
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_CREATE_GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $toolPath = Join-Path $env:RUNNER_TEMP 'wingetcreate.exe'
+          $installerUrl = 'https://github.com/wi-ry/HushLittlePC/releases/download/v1.6.7/HushLittlePC_1.6.7_x64.exe'
+
+          & $toolPath update WillRyan.HushLittlePC --urls $installerUrl --version '1.6.7.0' --submit --no-open
+          if ($LASTEXITCODE -ne 0) {
+            throw "wingetcreate update failed with exit code $LASTEXITCODE."
+          }
