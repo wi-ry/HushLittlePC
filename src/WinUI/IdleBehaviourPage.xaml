@@ -1,0 +1,65 @@
+<Page
+    x:Class="HushLittlePC.WinUI.IdleBehaviourPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            MaxWidth="{StaticResource PageContentMaxWidth}"
+            Padding="{StaticResource PageContentPadding}"
+            Spacing="{StaticResource SettingsCardSpacing}">
+            <TextBlock Style="{StaticResource PageTitleTextBlockStyle}" Text="Idle Behaviour" />
+            <TextBlock
+                Style="{StaticResource PageSubtitleTextBlockStyle}"
+                Text="Control when Hush Little PC mutes and restores your audio." />
+
+            <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="Automatic muting" />
+            <toolkit:SettingsCard Description="Allow automatic muting while you are away." Header="Enable Hush Little PC">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE767;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch
+                    x:Name="EnabledToggle"
+                    AutomationProperties.Name="Enable Hush Little PC"
+                    Tag="Enabled"
+                    Toggled="Setting_Toggled" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard
+                Description="Time without keyboard or mouse activity, from 1 minute to 24 hours."
+                Header="Mute after inactivity">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE121;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <TextBlock
+                        x:Name="IdleTimeoutText"
+                        MinWidth="88"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextAlignment="Right" />
+                    <Slider
+                        x:Name="IdleTimeoutSlider"
+                        Width="240"
+                        VerticalAlignment="Center"
+                        AutomationProperties.HelpText="Time without keyboard or mouse activity before audio is muted."
+                        AutomationProperties.Name="Mute after inactivity"
+                        LargeChange="5"
+                        Minimum="0"
+                        SmallChange="1"
+                        StepFrequency="1"
+                        ValueChanged="IdleTimeoutSlider_ValueChanged" />
+                </StackPanel>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard Description="Only reverses mutes applied automatically." Header="Unmute when I come back">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE765;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch
+                    x:Name="UnmuteOnActivityToggle"
+                    AutomationProperties.Name="Unmute when I come back"
+                    Tag="UnmuteOnActivity"
+                    Toggled="Setting_Toggled" />
+            </toolkit:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
