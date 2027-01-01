@@ -8,102 +8,12 @@
             MaxWidth="{StaticResource PageContentMaxWidth}"
             Padding="{StaticResource PageContentPadding}"
             Spacing="{StaticResource SettingsCardSpacing}">
-            <TextBlock Style="{StaticResource PageTitleTextBlockStyle}" Text="Settings" />
+            <TextBlock Style="{StaticResource PageTitleTextBlockStyle}" Text="General Settings" />
             <TextBlock
                 Style="{StaticResource PageSubtitleTextBlockStyle}"
-                Text="Choose when Hush Little PC mutes your audio and how it responds." />
+                Text="Choose how Hush Little PC starts and notifies you." />
 
-            <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="Idle behaviour" />
-            <toolkit:SettingsCard
-                Description="Time without keyboard or mouse activity, from 1 minute to 24 hours."
-                Header="Mute after inactivity">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE121;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <StackPanel Orientation="Horizontal" Spacing="16">
-                    <TextBlock
-                        x:Name="IdleTimeoutText"
-                        MinWidth="88"
-                        VerticalAlignment="Center"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        TextAlignment="Right" />
-                    <Slider
-                        x:Name="IdleTimeoutSlider"
-                        Width="240"
-                        VerticalAlignment="Center"
-                        AutomationProperties.HelpText="Time without keyboard or mouse activity before audio is muted."
-                        AutomationProperties.Name="Mute after inactivity"
-                        LargeChange="5"
-                        Minimum="0"
-                        SmallChange="1"
-                        StepFrequency="1"
-                        ValueChanged="IdleTimeoutSlider_ValueChanged" />
-                </StackPanel>
-            </toolkit:SettingsCard>
-
-            <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="Behaviour" />
-            <toolkit:SettingsCard Description="Allow automatic muting while you are away." Header="Enable Hush Little PC">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE767;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <ToggleSwitch
-                    x:Name="EnabledToggle"
-                    AutomationProperties.Name="Enable Hush Little PC"
-                    Tag="Enabled"
-                    Toggled="Setting_Toggled" />
-            </toolkit:SettingsCard>
-            <toolkit:SettingsCard Description="Only reverses mutes applied automatically." Header="Unmute when I come back">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE765;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <ToggleSwitch
-                    x:Name="UnmuteOnActivityToggle"
-                    AutomationProperties.Name="Unmute when I come back"
-                    Tag="UnmuteOnActivity"
-                    Toggled="Setting_Toggled" />
-            </toolkit:SettingsCard>
-            <toolkit:SettingsCard Description="Avoid muting while sound is being output." Header="Stay unmuted while audio is playing">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE8D6;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <ToggleSwitch
-                    x:Name="SkipWhileAudioPlayingToggle"
-                    AutomationProperties.Name="Stay unmuted while audio is playing"
-                    Tag="SkipWhileAudioPlaying"
-                    Toggled="Setting_Toggled" />
-            </toolkit:SettingsCard>
-            <toolkit:SettingsCard Description="Wait for 5 seconds of continuous silence before deciding playback has stopped. Helps tolerate brief audio dropouts." Header="Advanced audio detection">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE9D9;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <ToggleSwitch
-                    x:Name="AdvancedAudioDetectionToggle"
-                    AutomationProperties.Name="Advanced audio detection"
-                    Tag="AdvancedAudioDetection"
-                    Toggled="Setting_Toggled" />
-            </toolkit:SettingsCard>
-            <toolkit:SettingsCard Description="Mute a newly selected playback device." Header="Mute when the output device changes">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE895;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <ToggleSwitch
-                    x:Name="MuteOnDeviceChangeToggle"
-                    AutomationProperties.Name="Mute when the output device changes"
-                    Tag="MuteOnDeviceChange"
-                    Toggled="Setting_Toggled" />
-            </toolkit:SettingsCard>
-
-            <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="General" />
-            <toolkit:SettingsCard Description="Show a Windows notification when audio is muted." Header="Show mute notifications">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xEA8F;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <ToggleSwitch
-                    x:Name="ShowNotificationToggle"
-                    AutomationProperties.Name="Show mute notifications"
-                    Tag="ShowNotification"
-                    Toggled="Setting_Toggled" />
-            </toolkit:SettingsCard>
+            <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="Startup" />
             <toolkit:SettingsCard
                 x:Name="RunOnStartupCard"
                 Description="Start Hush Little PC when you sign in to Windows."
@@ -127,6 +37,18 @@
                     x:Name="ShowSettingsOnStartupToggle"
                     AutomationProperties.Name="Open settings on startup"
                     Tag="ShowSettingsOnStartup"
+                    Toggled="Setting_Toggled" />
+            </toolkit:SettingsCard>
+
+            <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="Notifications" />
+            <toolkit:SettingsCard Description="Show a Windows notification when audio is muted." Header="Show mute notifications">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEA8F;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch
+                    x:Name="ShowNotificationToggle"
+                    AutomationProperties.Name="Show mute notifications"
+                    Tag="ShowNotification"
                     Toggled="Setting_Toggled" />
             </toolkit:SettingsCard>
         </StackPanel>
