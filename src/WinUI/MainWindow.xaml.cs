@@ -17,6 +17,18 @@ public sealed partial class MainWindow : Window
     private readonly Action _settingsChanged;
     private readonly AppWindow _appWindow;
     private readonly bool _closeToTrayEnabled;
+    private readonly SearchableSetting[] _searchableSettings =
+    [
+        new("Run at startup", "general", nameof(SettingsPage.RunOnStartupToggle), "startup sign in launch windows"),
+        new("Open settings on startup", "general", nameof(SettingsPage.ShowSettingsOnStartupToggle), "startup open window launch"),
+        new("Show mute notifications", "general", nameof(SettingsPage.ShowNotificationToggle), "notifications alerts toast mute"),
+        new("Enable Hush Little PC", "idle", nameof(IdleBehaviourPage.EnabledToggle), "enable disable pause automatic"),
+        new("Mute after inactivity", "idle", nameof(IdleBehaviourPage.IdleTimeoutSlider), "idle timeout minutes time"),
+        new("Unmute when I come back", "idle", nameof(IdleBehaviourPage.UnmuteOnActivityToggle), "activity return restore audio"),
+        new("Stay unmuted while audio is playing", "advanced", nameof(AdvancedOptionsPage.SkipWhileAudioPlayingToggle), "playback audio sound detection"),
+        new("Advanced audio detection", "advanced", nameof(AdvancedOptionsPage.AdvancedAudioDetectionToggle), "silence playback detection"),
+        new("Mute when the output device changes", "advanced", nameof(AdvancedOptionsPage.MuteOnDeviceChangeToggle), "output device switch change"),
+    ];
     private bool _allowClose;
 
     public MainWindow(Settings settings, Action settingsChanged, bool closeToTrayEnabled)
@@ -28,16 +40,11 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Title = "Hush Little PC";
 
-        // Draw the Fluent title bar ourselves so the Mica backdrop and the pane toggle
-        // extend into the caption area, as in Windows Settings and the WinUI Gallery.
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
-        // Mica is supported on Windows 11. Keep the default window background on Windows 10.
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
-        {
             SystemBackdrop = new MicaBackdrop();
-        }
 
         var windowHandle = WindowNative.GetWindowHandle(this);
         var windowId = Win32Interop.GetWindowIdFromWindow(windowHandle);
@@ -61,13 +68,11 @@ public sealed partial class MainWindow : Window
 
         if (_appWindow.Presenter is OverlappedPresenter presenter)
         {
-            // AppWindow sizes are in physical pixels.
             presenter.PreferredMinimumWidth = (int)Math.Round(500 * scale);
             presenter.PreferredMinimumHeight = (int)Math.Round(500 * scale);
         }
 
         _appWindow.Closing += AppWindow_Closing;
-
         ShowSettingsPage();
     }
 
@@ -79,24 +84,70 @@ public sealed partial class MainWindow : Window
         NavigationViewSelectionChangedEventArgs args)
     {
         if (args.SelectedItem is not NavigationViewItem item)
-        {
             return;
-        }
 
         var (pageType, parameter) = item.Tag?.ToString() switch
         {
-            "settings" => (typeof(SettingsPage), (object?)new SettingsPageContext(_settings, _settingsChanged)),
+            "general" => (typeof(SettingsPage), (object?)CreateSettingsPageContext()),
+            "idle" => (typeof(IdleBehaviourPage), CreateSettingsPageContext()),
+            "advanced" => (typeof(AdvancedOptionsPage), CreateSettingsPageContext()),
             "about" => (typeof(AboutPage), null),
             _ => (null, null)
         };
 
         if (pageType is null || ContentFrame.CurrentSourcePageType == pageType)
-        {
             return;
-        }
 
         ContentFrame.Navigate(pageType, parameter, args.RecommendedNavigationTransitionInfo);
         ContentFrame.BackStack.Clear();
+    }
+
+    private SettingsPageContext CreateSettingsPageContext() => new(_settings, _settingsChanged);
+
+    private void SettingsSearchBox_TextChanged(
+        AutoSuggestBox sender,
+        AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
+            return;
+
+        var query = sender.Text.Trim();
+        sender.ItemsSource = string.IsNullOrEmpty(query)
+            ? Array.Empty<SearchableSetting>()
+            : _searchableSettings
+                .Where(setting => setting.SearchText.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+    }
+
+    private void SettingsSearchBox_SuggestionChosen(
+        AutoSuggestBox sender,
+        AutoSuggestBoxSuggestionChosenEventArgs args)
+    {
+        if (args.SelectedItem is SearchableSetting setting)
+            NavigateToSetting(setting);
+    }
+
+    private void SettingsSearchBox_QuerySubmitted(
+        AutoSuggestBox sender,
+        AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        var setting = args.ChosenSuggestion as SearchableSetting
+            ?? sender.ItemsSource?.OfType<SearchableSetting>().FirstOrDefault();
+        if (setting is not null)
+            NavigateToSetting(setting);
+    }
+
+    private void NavigateToSetting(SearchableSetting setting)
+    {
+        var item = Navigation.MenuItems
+            .OfType<NavigationViewItem>()
+            .FirstOrDefault(candidate => candidate.Tag?.ToString() == setting.PageTag);
+        if (item is null)
+            return;
+
+        Navigation.SelectedItem = item;
+        if (ContentFrame.Content is ISettingsPage page)
+            page.FocusSetting(setting.ControlName);
     }
 
     private void AppTitleBar_PaneToggleRequested(TitleBar sender, object args) =>
@@ -104,9 +155,8 @@ public sealed partial class MainWindow : Window
 
     private void ShowSettingsPage()
     {
-        // Selecting the item navigates through Navigation_SelectionChanged.
         Navigation.SelectedItem = Navigation.MenuItems[0];
-        if (ContentFrame.Content is SettingsPage page)
+        if (ContentFrame.Content is ISettingsPage page)
         {
             page.LoadFromSettings();
         }
@@ -114,7 +164,7 @@ public sealed partial class MainWindow : Window
         {
             ContentFrame.Navigate(
                 typeof(SettingsPage),
-                new SettingsPageContext(_settings, _settingsChanged),
+                CreateSettingsPageContext(),
                 new SuppressNavigationTransitionInfo());
             ContentFrame.BackStack.Clear();
         }
@@ -123,25 +173,18 @@ public sealed partial class MainWindow : Window
     private void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
     {
         if (_allowClose || !_closeToTrayEnabled)
-        {
             return;
-        }
 
         args.Cancel = true;
         sender.Hide();
     }
 
-    public void RefreshSettings()
-    {
-        (ContentFrame.Content as SettingsPage)?.LoadFromSettings();
-    }
+    public void RefreshSettings() =>
+        (ContentFrame.Content as ISettingsPage)?.LoadFromSettings();
 
     public void ShowFromTray()
     {
-        // The tray menu can change Enabled while this window is hidden, so reload the
-        // settings page from the shared settings instance before showing it.
         ShowSettingsPage();
-
         _appWindow.Show();
         Activate();
     }
@@ -150,5 +193,10 @@ public sealed partial class MainWindow : Window
     {
         _allowClose = true;
         Close();
+    }
+
+    private sealed record SearchableSetting(string Name, string PageTag, string ControlName, string Keywords)
+    {
+        public string SearchText => $"{Name} {Keywords}";
     }
 }
