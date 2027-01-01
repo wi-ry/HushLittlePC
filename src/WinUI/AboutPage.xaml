@@ -71,6 +71,15 @@
                     </toolkit:SettingsCard>
                 </toolkit:SettingsExpander.Items>
             </toolkit:SettingsExpander>
+            <toolkit:SettingsCard
+                AutomationProperties.HelpText="Opens the folder containing Hush Little PC log files."
+                Click="ViewLogsCard_Click"
+                Header="View logs"
+                IsClickEnabled="True">
+                <toolkit:SettingsCard.ActionIcon>
+                    <FontIcon Glyph="&#xE8A7;" />
+                </toolkit:SettingsCard.ActionIcon>
+            </toolkit:SettingsCard>
         </StackPanel>
     </ScrollViewer>
 </Page>

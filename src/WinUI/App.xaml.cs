@@ -71,7 +71,11 @@ public partial class App : Microsoft.UI.Xaml.Application
         {
             _instanceMutex.Dispose();
             _instanceMutex = null;
-            Exit();
+            AppLog.Info("Another application instance is already running; exiting this process.");
+            // No window or dispatcher work has been started for this process. Application.Exit()
+            // can leave the WinUI host alive when called this early in startup, so terminate the
+            // duplicate process directly to make single-instance enforcement deterministic.
+            Environment.Exit(0);
             return;
         }
 

@@ -9,9 +9,34 @@
             IsBackButtonVisible="False"
             IsPaneToggleButtonVisible="True"
             PaneToggleRequested="AppTitleBar_PaneToggleRequested">
+            <TitleBar.Resources>
+                <HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Stretch</HorizontalAlignment>
+            </TitleBar.Resources>
             <TitleBar.IconSource>
                 <ImageIconSource x:Name="AppTitleBarIcon" />
             </TitleBar.IconSource>
+            <TitleBar.Content>
+                <Grid ColumnDefinitions="*,Auto" Padding="12,0,12,0">
+                    <AutoSuggestBox
+                        x:Name="SettingsSearchBox"
+                        Grid.Column="1"
+                        Width="360"
+                        MaxWidth="420"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Search for a setting"
+                        PlaceholderText="Search for a setting"
+                        QueryIcon="Find"
+                        TextChanged="SettingsSearchBox_TextChanged"
+                        SuggestionChosen="SettingsSearchBox_SuggestionChosen"
+                        QuerySubmitted="SettingsSearchBox_QuerySubmitted">
+                        <AutoSuggestBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </AutoSuggestBox.ItemTemplate>
+                    </AutoSuggestBox>
+                </Grid>
+            </TitleBar.Content>
         </TitleBar>
 
         <NavigationView
@@ -27,9 +52,19 @@
             PaneDisplayMode="Auto"
             SelectionChanged="Navigation_SelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Settings" Tag="settings">
+                <NavigationViewItem Content="General Settings" Tag="general">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Idle Behaviour" Tag="idle">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE823;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Advanced Options" Tag="advanced">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE90F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>

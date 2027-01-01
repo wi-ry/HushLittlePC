@@ -81,6 +81,10 @@ jobs:
             -p:PublishSingleFile=true -o artifacts/winui
           if ($LASTEXITCODE -ne 0) { throw "WinUI publish failed with exit code $LASTEXITCODE" }
 
+      - name: Verify high-resolution icon embedded in standalone executable
+        shell: pwsh
+        run: ./tests/Integration/VerifyExecutableIcon.ps1 -ExecutablePath artifacts/winui/HushLittlePC.WinUI.exe
+
       - name: Test WinUI startup and single-instance behavior
         shell: pwsh
         run: ./tests/Integration/SmokeTest.ps1 -ExecutablePath artifacts/winui/HushLittlePC.WinUI.exe
